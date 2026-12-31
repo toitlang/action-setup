@@ -125,6 +125,38 @@ jobs:
             exit 1
           fi
 
+  two-versions:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup an old version, whose archive has a different name
+        id: old
+        uses: ./
+        with:
+          toit-version: v2.0.0-alpha.130
+
+      - name: Setup a newer version
+        id: new
+        uses: ./
+        with:
+          toit-version: v2.0.0-alpha.189
+
+      - name: Test that the versions aren't mixed
+        shell: bash
+        env:
+          OLD_SDK: ${{ steps.old.outputs.toit-sdk-path }}
+          NEW_SDK: ${{ steps.new.outputs.toit-sdk-path }}
+        run: |
+          [[ "$OLD_SDK" != "$NEW_SDK" ]]
+          toit version | grep -F v2.0.0-alpha.189
+
   qemu:
     name: QEMU (${{ matrix.platform }})
     strategy:

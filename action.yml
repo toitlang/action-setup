@@ -190,7 +190,10 @@ runs:
       if: startsWith(runner.os, 'Windows')
       shell: powershell
       run: |
-        $tempDir = New-TemporaryFile | % { $_.DirectoryName }
+        # Use a new directory for each call, so that a second version doesn't get
+        # mixed with the first one.
+        $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) "toit-$([guid]::NewGuid())"
+        New-Item -ItemType Directory -Path $tempDir | Out-Null
         echo "TOIT_INSTALL_DIR=$tempDir" | Out-File -FilePath $env:GITHUB_ENV -Append
         echo "Temporary directory is $tempDir"
 
